@@ -6,7 +6,8 @@
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
-    This file was developed by Ilya Morev as a part of premixed-flames package.
+    This file is originating from OpenFOAM but modified by authors described
+    in the according header file.
 
     OpenFOAM is free software: you can redistribute it and/or modify it
     under the terms of the GNU General Public License as published by
@@ -23,7 +24,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "flameFields.H"
+#include "flames.H"
 #include "Time.H"
 #include "fvMesh.H"
 #include "addToRunTimeSelectionTable.H"
@@ -39,15 +40,15 @@ namespace Foam
 {
 namespace functionObjects
 {
-    defineTypeNameAndDebug(flameFields, 0);
-    addToRunTimeSelectionTable(functionObject, flameFields, dictionary);
+    defineTypeNameAndDebug(flames, 0);
+    addToRunTimeSelectionTable(functionObject, flames, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::functionObjects::flameFields::flameFields
+Foam::functionObjects::flames::flames
 (
     const word& name,
     const Time& runTime,
@@ -65,13 +66,13 @@ Foam::functionObjects::flameFields::flameFields
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::functionObjects::flameFields::~flameFields()
+Foam::functionObjects::flames::~flames()
 {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-bool Foam::functionObjects::flameFields::read(const dictionary& dict)
+bool Foam::functionObjects::flames::read(const dictionary& dict)
 {
     dict.readIfPresent("U", UName_);
     dict.lookup("theta") >> thetaName_;
@@ -80,25 +81,25 @@ bool Foam::functionObjects::flameFields::read(const dictionary& dict)
 }
 
 
-Foam::wordList Foam::functionObjects::flameFields::fields() const
+Foam::wordList Foam::functionObjects::flames::fields() const
 {
     return wordList{UName_, thetaName_};
 }
 
 
-bool Foam::functionObjects::flameFields::execute()
+bool Foam::functionObjects::flames::execute()
 {
     return true;
 }
 
 
-bool Foam::functionObjects::flameFields::end()
+bool Foam::functionObjects::flames::end()
 {
     return true;
 }
 
 
-bool Foam::functionObjects::flameFields::write()
+bool Foam::functionObjects::flames::write()
 {
     if (functionObject::postProcess)
     {

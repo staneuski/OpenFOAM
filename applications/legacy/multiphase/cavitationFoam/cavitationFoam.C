@@ -29,7 +29,7 @@ Authors
     Henry Weller, CFD-Direct, 2023.
 
     Stanislau Stasheuski, Aalto University, 2023-2024.
-    stanislau.stasheuski@aalto.fi
+    stanislau.stasheuski[at]aalto.fi
 
 Description
     Transient cavitation code based on the homogeneous equilibrium model
