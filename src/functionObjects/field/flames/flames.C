@@ -6,7 +6,8 @@
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
-    This file was developed by Ilya Morev as a part of premixed-flames package.
+    This file is originating from OpenFOAM but modified by authors described
+    in the according header file.
 
     OpenFOAM is free software: you can redistribute it and/or modify it
     under the terms of the GNU General Public License as published by

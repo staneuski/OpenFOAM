@@ -6,7 +6,8 @@
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
-    This file was developed by Ilya Morev as a part of premixed-flames package.
+    This file is originating from OpenFOAM and modified by the authors
+    described below.
 
     OpenFOAM is free software: you can redistribute it and/or modify it
     under the terms of the GNU General Public License as published by
@@ -72,6 +73,12 @@ Description
         theta theta; // Name of the progress variable field
     }
     \endverbatim
+
+Authors
+    Ilya Morev, Aalto University, 2025.
+    ilya.morev[at]aalto.fi
+
+    This file is developed as part of premixed-flames package.
 
 Usage
     \table

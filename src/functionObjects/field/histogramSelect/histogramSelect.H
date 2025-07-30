@@ -28,7 +28,8 @@ Class
 Description
     Write the volume-weighted histogram of a volScalarField.
 
-    Maintainance note: Foam::functionObjects::histogram gained the functionality
+    Maintainance note:
+    Foam::functionObjects::histogram gained the functionality
     to sample the field on a cellZone:
     v13: Copy the code from Foam::functionObjects::histogram @ dev-bf016ed3a486
     v14: Remove this class for OF14 branch.
@@ -54,7 +55,7 @@ Description
 
 Authors
     Stanislau Stasheuski, Aalto University, 2025.
-    stanislau.stasheuski@aalto.fi
+    stanislau.stasheuski[at]aalto.fi
 
     Henry Weller, CFD-Direct, 2022.
 
