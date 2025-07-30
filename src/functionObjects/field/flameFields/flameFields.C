@@ -24,7 +24,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "flames.H"
+#include "flameFields.H"
 #include "Time.H"
 #include "fvMesh.H"
 #include "addToRunTimeSelectionTable.H"
@@ -40,15 +40,15 @@ namespace Foam
 {
 namespace functionObjects
 {
-    defineTypeNameAndDebug(flames, 0);
-    addToRunTimeSelectionTable(functionObject, flames, dictionary);
+    defineTypeNameAndDebug(flameFields, 0);
+    addToRunTimeSelectionTable(functionObject, flameFields, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::functionObjects::flames::flames
+Foam::functionObjects::flameFields::flameFields
 (
     const word& name,
     const Time& runTime,
@@ -66,13 +66,13 @@ Foam::functionObjects::flames::flames
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::functionObjects::flames::~flames()
+Foam::functionObjects::flameFields::~flameFields()
 {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-bool Foam::functionObjects::flames::read(const dictionary& dict)
+bool Foam::functionObjects::flameFields::read(const dictionary& dict)
 {
     dict.readIfPresent("U", UName_);
     dict.lookup("theta") >> thetaName_;
@@ -81,25 +81,25 @@ bool Foam::functionObjects::flames::read(const dictionary& dict)
 }
 
 
-Foam::wordList Foam::functionObjects::flames::fields() const
+Foam::wordList Foam::functionObjects::flameFields::fields() const
 {
     return wordList{UName_, thetaName_};
 }
 
 
-bool Foam::functionObjects::flames::execute()
+bool Foam::functionObjects::flameFields::execute()
 {
     return true;
 }
 
 
-bool Foam::functionObjects::flames::end()
+bool Foam::functionObjects::flameFields::end()
 {
     return true;
 }
 
 
-bool Foam::functionObjects::flames::write()
+bool Foam::functionObjects::flameFields::write()
 {
     if (functionObject::postProcess)
     {

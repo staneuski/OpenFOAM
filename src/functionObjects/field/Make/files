@@ -1,4 +1,4 @@
-flames/flames.C
+flameFields/flameFields.C
 histogramSelect/histogramSelect.C
 
 LIB = $(FOAM_USER_LIBBIN)/libfieldFunctionObjects_aalto

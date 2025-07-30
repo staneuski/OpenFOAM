@@ -23,7 +23,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::functionObjects::flames
+    Foam::functionObjects::flameFields
 
 Description
     Calculates curvature, strain rate, and stretch rate in the whole domain,
@@ -65,12 +65,12 @@ Description
 
     Example of function object specification:
     \verbatim
-    flames1
+    flameFields1
     {
-        type           flames;
-        libs ("libflamesFunctionObject.so");
+        type            flameFields;
+        libs            ( "libfieldFunctionObjects_aalto.so" );
         ...
-        theta theta; // Name of the progress variable field
+        theta           theta; // Name of the progress variable field
     }
     \endverbatim
 
@@ -83,18 +83,18 @@ Authors
 Usage
     \table
         Property     | Description               | Required | Default value
-        type         | type name: flames | yes      |
+        type         | type name: flameFields    | yes      |
         theta        | name of the progress variable field | yes       |
         U            | name of the velocity field | no      | U
     \endtable
 
 SourceFiles
-    flames.C
+    flameFields.C
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef flames_H
-#define flames_H
+#ifndef flameFields_H
+#define flameFields_H
 
 #include "fvMeshFunctionObject.H"
 
@@ -106,10 +106,10 @@ namespace functionObjects
 {
 
 /*---------------------------------------------------------------------------*\
-                       Class flames Declaration
+                       Class flameFields Declaration
 \*---------------------------------------------------------------------------*/
 
-class flames
+class flameFields
 :
     public fvMeshFunctionObject
 {
@@ -134,13 +134,13 @@ class flames
 public:
 
     //- Runtime type information
-    TypeName("flames");
+    TypeName("flameFields");
 
 
     // Constructors
 
         //- Construct from Time and dictionary
-        flames
+        flameFields
         (
             const word& name,
             const Time& runTime,
@@ -148,16 +148,16 @@ public:
         );
 
         //- Disallow default bitwise copy construction
-        flames(const flames&) = delete;
+        flameFields(const flameFields&) = delete;
 
 
     //- Destructor
-    virtual ~flames();
+    virtual ~flameFields();
 
 
     // Member Functions
 
-        //- Read the flames data
+        //- Read the flameFields data
         virtual bool read(const dictionary&);
 
         //- Return the list of fields required
@@ -169,14 +169,14 @@ public:
         //- Execute at the final time-loop, currently does nothing
         virtual bool end();
 
-        //- Write the flames
+        //- Write the flameFields
         virtual bool write();
 
 
     // Member Operators
 
         //- Disallow default bitwise assignment
-        void operator=(const flames&) = delete;
+        void operator=(const flameFields&) = delete;
 };
 
 
