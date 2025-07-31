@@ -127,30 +127,56 @@ bool Foam::functionObjects::PDF::write()
        : obr_.lookupObject<volScalarField>(fieldName_)
     );
 
+    const scalarField& V = fvMeshFunctionObject::mesh_.V();
+    const labelUList& zoneCells = fvCellSet::cells();
+
+    // Calculate mean and standard deviation
+    scalar mean = 0;
+    forAll(zoneCells, celli)
+    {
+        mean += field[celli]*V[celli];
+    }
+    mean /= fvCellSet::V();
+
+    scalar sigma = 0;
+    forAll(zoneCells, celli)
+    {
+        sigma += sqr(field[celli] - mean)*V[celli];
+    }
+    sigma = sqrt(sigma/fvCellSet::V());
+
+    Log << "    Mean = " << mean << nl
+        << "    Standard deviation = " << sigma << endl;
+
     // Calculate the mid-points of bins for the graph axis
+    const scalar minN = (min_ - mean)/sigma;
+    const scalar maxN = (max_ - mean)/sigma;
+    const scalar delta = (maxN - minN)/nBins_;
     scalarField xBin(nBins_);
-    const scalar delta = (max_ - min_)/nBins_;
-    scalar x = min_ + 0.5*delta;
+    scalar x = minN + 0.5*delta;
     forAll(xBin, i)
     {
         xBin[i] = x;
         x += delta;
     }
 
+    // Bin the normalized values
     scalarField volFrac(nBins_, 0);
-    const scalarField& V = fvMeshFunctionObject::mesh_.V();
-
-    for (label i = 0; i < fvCellSet::nCells(); ++i)
+    forAll(zoneCells, celli)
     {
-        const label celli = fvCellSet::celli(i);
-        const label bini = (field[celli] - min_)/delta;
+        const scalar norm = (field[celli] - mean)/sigma;
+        const label bini = min
+        (
+            max(0, label((norm - minN)/delta)),
+            nBins_ - 1
+        );
+
         if (bini >= 0 && bini < nBins_)
         {
             volFrac[bini] += V[celli];
         }
     }
 
-    Pstream::listCombineGather(volFrac, plusEqOp<scalar>());
 
     if (Pstream::master())
     {
@@ -158,7 +184,7 @@ bool Foam::functionObjects::PDF::write()
 
         if (sumVol > small)
         {
-            volFrac /= (sumVol * delta);
+            volFrac /= sumVol;
 
             formatterPtr_().write
             (
