@@ -116,8 +116,8 @@ bool Foam::functionObjects::flameFields::write()
     const volScalarField& theta =
         mesh_.lookupObject<volScalarField>(thetaName_);
 
-    const volVectorField gradTheta = fvc::grad(theta);
-    const volVectorField n = - gradTheta / mag(gradTheta);
+    const volVectorField gradTheta(fvc::grad(theta));
+    const volVectorField n(-gradTheta / mag(gradTheta));
     volScalarField curvature
     (
         IOobject
@@ -131,10 +131,10 @@ bool Foam::functionObjects::flameFields::write()
 
     curvature.write();
 
-    const volTensorField nn = n * n;
-    const volTensorField gradU = fvc::grad(U);
-    const volScalarField divU = fvc::div(U);
-    const volScalarField gradnU = nn && gradU;
+    const volTensorField nn(n * n);
+    const volTensorField gradU(fvc::grad(U));
+    const volScalarField divU(fvc::div(U));
+    const volScalarField gradnU(nn && gradU);
 
     volScalarField strainRate
     (
@@ -149,9 +149,9 @@ bool Foam::functionObjects::flameFields::write()
 
     strainRate.write();
 
-    const volScalarField ddtTheta = fvc::ddt(theta);
-    const volScalarField UdotGradTheta = U & gradTheta;
-    
+    const volScalarField ddtTheta(fvc::ddt(theta));
+    const volScalarField UdotGradTheta(U & gradTheta);
+
     // Info << "Max ddtTheta: "
     //      << max(ddtTheta.internalField()) << endl;
 
@@ -165,7 +165,6 @@ bool Foam::functionObjects::flameFields::write()
         ),
         (ddtTheta + UdotGradTheta) / mag(gradTheta)
     );
-
 
     Sd.write();
 
