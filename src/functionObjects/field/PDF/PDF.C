@@ -68,6 +68,8 @@ Foam::functionObjects::PDF::~PDF()
 
 bool Foam::functionObjects::PDF::read(const dictionary& dict)
 {
+    fvMeshFunctionObject::read(dict);
+
     dict.lookup("field") >> fieldName_;
     dict.lookup("max") >> max_;
     min_ = dict.lookupOrDefault<scalar>("min", 0);

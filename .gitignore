@@ -88,3 +88,6 @@ doc/Doxygen/DTAGS
 
 # Ignore the tutorialsTest directory
 /tutorialsTest
+
+# direnv
+/.envrc
