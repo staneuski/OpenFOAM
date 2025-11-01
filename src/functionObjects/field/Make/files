@@ -1,6 +1,5 @@
 BilgersMixtureFraction/BilgersMixtureFraction.C
 flameFields/flameFields.C
 histogramSelect/histogramSelect.C
-PDF/PDF.C
 
 LIB = $(FOAM_SITE_LIBBIN)/libfieldFunctionObjects_aalto
