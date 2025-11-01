@@ -2,7 +2,7 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Copyright (C) 2025 Aalto University
+    \\  /    A nd           | Copyright (C) 2023-2025 Aalto University
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -31,24 +31,33 @@ Description
 
     Example of function object specification:
     \verbatim
-    BilgersMixtureFraction{
-        type    BilgersMixtureFraction;
-        libs ( "libfieldFunctionObjects_aalto.so" );
-        writeControl writeTime;
-        oxidizerMassFractions {
+    BilgersMixtureFraction
+    {
+        type            BilgersMixtureFraction;
+        libs            ( "libfieldFunctionObjects_aalto.so" );
+        writeControl    writeTime;
+        oxidizerMassFractions
+        {
             N2 0.71;
             O2 0.29;
         }
-        fuelMassFractions {
+        fuelMassFractions
+        {
             CH4 1;
         }
     }
     \endverbatim
 
+Authors
+    Ilya Morev, Aalto University, 2023-2025.
+    ilya.morev[at]aalto.fi
+
+    This file is developed as part of premixed-flames package.
+
 Usage
     \table
         Property     | Description               | Required | Default value
-        type         | type name: BilgersMixtureFraction| yes      |
+        type         | type name: BilgersMixtureFraction | yes |
     \endtable
 
 SourceFiles

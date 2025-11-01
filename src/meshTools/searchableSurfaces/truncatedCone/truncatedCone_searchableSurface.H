@@ -2,13 +2,12 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Copyright (C) 2015-2023 OpenFOAM Foundation
+    \\  /    A nd           | Copyright (C) 2023-2025 Aalto University
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
     This file is originating from OpenFOAM and modified by the authors
     described below.
-
 
     OpenFOAM is free software: you can redistribute it and/or modify it
     under the terms of the GNU General Public License as published by
@@ -24,14 +23,14 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::searchableCone
+    Foam::truncatedCone
 
 Description
     Surface geometry with a cone shape, which can be used with
     snappyHexMesh.
 
 Authors
-    Stanislau Stasheuski, Aalto University, 2023
+    Stanislau Stasheuski, Aalto University, 2023-2025.
     stanislau.stasheuski@aalto.fi
 
     Mark Olesen, ESI, 2020.
@@ -47,19 +46,19 @@ Usage
 
     Example specification in snappyHexMeshDict/geometry:
     \verbatim
-        type       searchableCone;
+        type       truncatedCone;
         point1     (0 0 0);
         point2     (0 0 1);
         radius1    0.25;
     \endverbatim
 
 SourceFiles
-    searchableCone.C
+    truncatedCone_searchableSurface.C
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef searchableCone_H
-#define searchableCone_H
+#ifndef truncatedCone_searchableSurface_H
+#define truncatedCone_searchableSurface_H
 
 #include "treeBoundBox.H"
 #include "searchableSurface.H"
@@ -68,14 +67,14 @@ SourceFiles
 
 namespace Foam
 {
-
-// Forward declaration of classes
+namespace searchableSurfaces
+{
 
 /*---------------------------------------------------------------------------*\
-                     Class searchableCone Declaration
+                     Class truncatedCone Declaration
 \*---------------------------------------------------------------------------*/
 
-class searchableCone
+class truncatedCone
 :
     public searchableSurface
 {
@@ -136,13 +135,13 @@ class searchableCone
 public:
 
     //- Runtime type information
-    TypeName("searchableCone");
+    TypeName("truncatedCone");
 
 
     // Constructors
 
         //- Construct from components
-        searchableCone
+        truncatedCone
         (
             const IOobject& io,
             const point&,
@@ -152,18 +151,18 @@ public:
         );
 
         //- Construct from dictionary (used by searchableSurface)
-        searchableCone
+        truncatedCone
         (
             const IOobject& io,
             const dictionary& dict
         );
 
         //- Disallow default bitwise copy construction
-        searchableCone(const searchableCone&) = delete;
+        truncatedCone(const truncatedCone&) = delete;
 
 
     //- Destructor
-    virtual ~searchableCone();
+    virtual ~truncatedCone();
 
 
     // Member Functions
@@ -272,12 +271,13 @@ public:
     // Member Operators
 
         //- Disallow default bitwise assignment
-        void operator=(const searchableCone&) = delete;
+        void operator=(const truncatedCone&) = delete;
 };
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+} // End of namespace searchableSurfaces
 } // End namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

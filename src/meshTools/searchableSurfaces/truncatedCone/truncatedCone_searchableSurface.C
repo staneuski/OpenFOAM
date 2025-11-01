@@ -2,12 +2,12 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Copyright (C) 2015-2023 OpenFOAM Foundation
+    \\  /    A nd           | Copyright (C) 2023-2025 Aalto University
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
     This file is originating from OpenFOAM but modified by authors described
-    below.
+    in the according header file.
 
     OpenFOAM is free software: you can redistribute it and/or modify it
     under the terms of the GNU General Public License as published by
@@ -22,30 +22,41 @@ License
     You should have received a copy of the GNU General Public License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
-Authors
-    Stanislau Stasheuski, Aalto University, 2023
-    stanislau.stasheuski@aalto.fi
-
-    Mark Olesen, ESI, 2020.
-
 \*---------------------------------------------------------------------------*/
 
-
-#include "searchableCone.H"
+#include "truncatedCone_searchableSurface.H"
 #include "addToRunTimeSelectionTable.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
 {
-    defineTypeNameAndDebug(searchableCone, 0);
-    addToRunTimeSelectionTable(searchableSurface, searchableCone, dict);
+    namespace searchableSurfaces
+    {
+        defineTypeNameAndDebug(truncatedCone, 0);
+
+        addToRunTimeSelectionTable
+        (
+            searchableSurface,
+            truncatedCone,
+            dictionary
+        );
+
+        addBackwardCompatibleToRunTimeSelectionTable
+        (
+            searchableSurface,
+            truncatedCone,
+            dictionary,
+            searchableCone,
+            "searchableCone"
+        );
+    }
 }
 
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
-Foam::tmp<Foam::pointField> Foam::searchableCone::coordinates() const
+Foam::tmp<Foam::pointField> Foam::searchableSurfaces::truncatedCone::coordinates() const
 {
     tmp<pointField> tCtrs(new pointField(1, 0.5*(point1_ + point2_)));
 
@@ -53,7 +64,7 @@ Foam::tmp<Foam::pointField> Foam::searchableCone::coordinates() const
 }
 
 
-void Foam::searchableCone::boundingSpheres
+void Foam::searchableSurfaces::truncatedCone::boundingSpheres
 (
     pointField& centres,
     scalarField& radiusSqr
@@ -73,7 +84,7 @@ void Foam::searchableCone::boundingSpheres
 }
 
 
-Foam::tmp<Foam::pointField> Foam::searchableCone::points() const
+Foam::tmp<Foam::pointField> Foam::searchableSurfaces::truncatedCone::points() const
 {
     tmp<pointField> tPts(new pointField(2));
     pointField& pts = tPts.ref();
@@ -85,7 +96,7 @@ Foam::tmp<Foam::pointField> Foam::searchableCone::points() const
 }
 
 
-void Foam::searchableCone::findNearestAndNormal
+void Foam::searchableSurfaces::truncatedCone::findNearestAndNormal
 (
     const point& sample,
     const scalar nearestDistSqr,
@@ -222,7 +233,7 @@ void Foam::searchableCone::findNearestAndNormal
 }
 
 
-Foam::scalar Foam::searchableCone::radius2(const point& pt) const
+Foam::scalar Foam::searchableSurfaces::truncatedCone::radius2(const point& pt) const
 {
     const vector x = (pt-point1_) ^ unitDir_;
     return x&x;
@@ -231,7 +242,7 @@ Foam::scalar Foam::searchableCone::radius2(const point& pt) const
 
 // From http://www.gamedev.net/community/forums/topic.asp?topic_id=467789 -
 // intersection of cylinder with ray
-void Foam::searchableCone::findLineAll
+void Foam::searchableSurfaces::truncatedCone::findLineAll
 (
     const point& start,
     const point& end,
@@ -256,7 +267,7 @@ void Foam::searchableCone::findLineAll
     }
 
     // Line as P = start+t*V  where V is unit vector and t=[0..mag(end-start)]
-    vector V(end-start);
+    vector V(end - start);
     scalar magV = mag(V);
     if (magV < rootVSmall)
     {
@@ -505,7 +516,7 @@ void Foam::searchableCone::findLineAll
 }
 
 
-Foam::boundBox Foam::searchableCone::calcBounds() const
+Foam::boundBox Foam::searchableSurfaces::truncatedCone::calcBounds() const
 {
 
     // Adapted from
@@ -555,7 +566,7 @@ Foam::boundBox Foam::searchableCone::calcBounds() const
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::searchableCone::searchableCone
+Foam::searchableSurfaces::truncatedCone::truncatedCone
 (
     const IOobject& io,
     const point& point1,
@@ -576,13 +587,13 @@ Foam::searchableCone::searchableCone
 }
 
 
-Foam::searchableCone::searchableCone
+Foam::searchableSurfaces::truncatedCone::truncatedCone
 (
     const IOobject& io,
     const dictionary& dict
 )
 :
-    searchableCone(
+    truncatedCone(
         io,
         dict.lookup("point1"),
         dict.lookup("point2"),
@@ -595,13 +606,13 @@ Foam::searchableCone::searchableCone
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::searchableCone::~searchableCone()
+Foam::searchableSurfaces::truncatedCone::~truncatedCone()
 {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-const Foam::wordList& Foam::searchableCone::regions() const
+const Foam::wordList& Foam::searchableSurfaces::truncatedCone::regions() const
 {
     if (regions_.empty())
     {
@@ -612,7 +623,7 @@ const Foam::wordList& Foam::searchableCone::regions() const
 }
 
 
-void Foam::searchableCone::findNearest
+void Foam::searchableSurfaces::truncatedCone::findNearest
 (
     const pointField& samples,
     const scalarField& nearestDistSqr,
@@ -629,7 +640,7 @@ void Foam::searchableCone::findNearest
 }
 
 
-void Foam::searchableCone::findLine
+void Foam::searchableSurfaces::truncatedCone::findLine
 (
     const pointField& start,
     const pointField& end,
@@ -651,7 +662,7 @@ void Foam::searchableCone::findLine
 }
 
 
-void Foam::searchableCone::findLineAny
+void Foam::searchableSurfaces::truncatedCone::findLineAny
 (
     const pointField& start,
     const pointField& end,
@@ -673,7 +684,7 @@ void Foam::searchableCone::findLineAny
 }
 
 
-void Foam::searchableCone::findLineAll
+void Foam::searchableSurfaces::truncatedCone::findLineAll
 (
     const pointField& start,
     const pointField& end,
@@ -717,7 +728,7 @@ void Foam::searchableCone::findLineAll
 }
 
 
-void Foam::searchableCone::getRegion
+void Foam::searchableSurfaces::truncatedCone::getRegion
 (
     const List<pointIndexHit>& info,
     labelList& region
@@ -728,7 +739,7 @@ void Foam::searchableCone::getRegion
 }
 
 
-void Foam::searchableCone::getNormal
+void Foam::searchableSurfaces::truncatedCone::getNormal
 (
     const List<pointIndexHit>& info,
     vectorField& normal
@@ -754,7 +765,7 @@ void Foam::searchableCone::getNormal
 }
 
 
-void Foam::searchableCone::getVolumeType
+void Foam::searchableSurfaces::truncatedCone::getVolumeType
 (
     const pointField& points,
     List<volumeType>& volType

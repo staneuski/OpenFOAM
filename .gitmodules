@@ -1,4 +1,4 @@
 [submodule "applications/legacy/multiphase/cavitationFoam"]
 	path = applications/legacy/multiphase/cavitationFoam
 	url = https://version.aalto.fi/gitlab/stashes1/cavitationfoam.git
-	branch = OF12
+	branch = OF13

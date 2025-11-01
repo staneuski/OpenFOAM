@@ -1,4 +1,4 @@
-![OpenFOAM v12](https://img.shields.io/badge/OpenFOAM-12-brightgreen)
+![OpenFOAM v13](https://img.shields.io/badge/OpenFOAM-13-brightgreen)
 
 # foamSite
 Aalto's OpenFOAM `$WM_PROJECT_SITE`.
@@ -17,5 +17,5 @@ export WM_PROJECT_SITE=/scratch/eng/t21206-cfd/share/site
 2. Source OpenFOAM
 3. Compile
 ```sh
-wmake -all $WM_PROJECT_SITE
+wmake -all -q $WM_PROJECT_SITE
 ```

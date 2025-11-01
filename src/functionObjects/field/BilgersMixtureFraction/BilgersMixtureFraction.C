@@ -2,11 +2,12 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Copyright (C) 2023 Ilya Morev
+    \\  /    A nd           | Copyright (C) 2023-2025 Aalto University
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
-    This file is part of premixed-flames package, developed by Ilya Morev.
+    This file is originating from OpenFOAM but modified by authors described
+    in the according header file.
 
     OpenFOAM is free software: you can redistribute it and/or modify it
     under the terms of the GNU General Public License as published by

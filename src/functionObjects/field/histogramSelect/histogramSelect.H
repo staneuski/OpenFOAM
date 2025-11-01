@@ -2,7 +2,7 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Copyright (C) 2016-2025 OpenFOAM Foundation
+    \\  /    A nd           | Copyright (C) 2016-2025 Aalto University
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -26,26 +26,23 @@ Class
     Foam::functionObjects::histogramSelect
 
 Description
-    Write the volume-weighted histogram of a volScalarField.
+    Write the volume-weighted histogramSelect of a volScalarField.
 
     Maintainance note:
-    Foam::functionObjects::histogram gained the functionality
+    Foam::functionObjects::histogramSelect gained the functionality
     to sample the field on a cellZone:
-    v13: Copy the code from Foam::functionObjects::histogram @ dev-bf016ed3a486
     v14: Remove this class for OF14 branch.
 
     Example:
     \verbatim
-    histogram1
+    histogramSelect1
     {
         type            histogramSelect;
 
-        libs            ( "libfieldFunctionObjects_aalto.so");
-
-        select          cellZone;
-        cellZone        c0;
+        libs            ( "libfieldFunctionObjects_aalto.so" );
 
         field           p;
+        cellZone        all;
         nBins           100;
         min             -5;
         max             5;
@@ -57,31 +54,31 @@ Authors
     Stanislau Stasheuski, Aalto University, 2025.
     stanislau.stasheuski[at]aalto.fi
 
-    Henry Weller, CFD-Direct, 2022.
+    Henry Weller, CFD-Direct, 2025.
 
 Usage
     \table
-        Property     | Description                | Required    | Default value
-        type         | type name: histogramSelect | yes         |
-        select       | fvCellSet type: see below  | yes         |
-        cellZone     | Name of fvCellSet if required | no       |
-        field        | Field to analyse           | yes         |
-        nBins        | Number of bins for the histogram | yes   |
-        max          | Maximum value sampled      | yes         |
-        min          | minimum value sampled      | no          | 0
-        setFormat    | Output format              | yes         |
+        Property     | Description             | Required    | Default value
+        type         | type name: histogramSelect1    | yes         |
+        field        | Field to analyse        | yes         |
+        cellZone     | cellZone                | yes         |
+        nBins        | Number of bins for the histogramSelect | yes|
+        max          | Maximum value sampled   | yes         |
+        min          | minimum value sampled   | no          | 0
+        setFormat    | Output format           | yes         |
     \endtable
 
-    Where \c select options are:
+    Where \c cellZone options are:
     \plaintable
-        cellZone     | requires a 'name' entry to specify the cellZone
-        all          | all cells
+        cellZone \<name\>  | Looks-up the named cellZone
+        cellZone {type \<zoneGeneratorType\>;...} | \\
+            Generates the cellZone locally
+        cellZone all       | Selects all cells
     \endplaintable
 
 See also
     Foam::functionObject
     Foam::functionObjects::fvMeshFunctionObject
-    Foam::fvCellSet
     Foam::functionObjects::writeFile
 
 SourceFiles
@@ -89,18 +86,20 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef functionObjects_histogramSelect_H
-#define functionObjects_histogramSelect_H
+#ifndef histogramSelect_functionObject_H
+#define histogramSelect_functionObject_H
 
 #include "fvMeshFunctionObject.H"
-#include "fvCellSet.H"
+#include "generatedCellZone.H"
 #include "writeFile.H"
-#include "setWriter.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
 {
+
+class setWriter;
+
 namespace functionObjects
 {
 
@@ -110,10 +109,12 @@ namespace functionObjects
 
 class histogramSelect
 :
-    public fvMeshFunctionObject,
-    public fvCellSet
+    public fvMeshFunctionObject
 {
     // Private Data
+
+        //- The cellZone to operate on
+        generatedCellZone zone_;
 
         writeFile file_;
 
@@ -172,6 +173,21 @@ public:
         //  foamPostProcess overrides the usual writeControl behaviour and
         //  forces writing always (used in post-processing mode)
         virtual bool write();
+
+
+        // Mesh changes
+
+            //- Update for mesh motion
+            virtual void movePoints(const polyMesh&);
+
+            //- Update topology using the given map
+            virtual void topoChange(const polyTopoChangeMap&);
+
+            //- Update from another mesh using the given map
+            virtual void mapMesh(const polyMeshMap&);
+
+            //- Redistribute or update using the given distribution map
+            virtual void distribute(const polyDistributionMap&);
 
 
     // Member Operators
