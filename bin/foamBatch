@@ -141,6 +141,7 @@ printf 'Converting %s to SLURM script on %s\n' "$(basename ${srcScript})" "${FOA
 {
     printf '%s\n' "${header}"
     cat "${envFile}"
+    printf '\n. $WM_PROJECT_SITE/bin/tools/RunFunctions\n'
     sed -n "/WM_PROJECT_DIR\/bin\/tools\/RunFunctions/,\$p" "${srcScript}"
 } >"${FOAM_CASE}/$(basename ${srcScript} .sh).slurm"
 
