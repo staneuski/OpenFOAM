@@ -1,0 +1,62 @@
+#---------------------------------*- sh -*-------------------------------------
+# =========                 |
+# \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+#  \\    /   O peration     | Website:  https://openfoam.org
+#   \\  /    A nd           | Copyright (C) 2025 Aalto University
+#    \\/     M anipulation  |
+#------------------------------------------------------------------------------
+# License
+#     This file is originating from OpenFOAM and modified by the authors
+#     described below.
+#
+#     OpenFOAM is free software: you can redistribute it and/or modify it
+#     under the terms of the GNU General Public License as published by
+#     the Free Software Foundation, either version 3 of the License, or
+#     (at your option) any later version.
+#
+#     OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+#     ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+#     FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+#     for more details.
+#
+#     You should have received a copy of the GNU General Public License
+#     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+#
+# Script
+#     RunFunctions
+#
+# Description
+#     Miscellaneous functions for running tutorial cases
+#
+# Authors
+#     Stanislau Stasheuski, Aalto University, 2025.
+#     stanislau.stasheuski[at]aalto.fi
+#
+#------------------------------------------------------------------------------
+
+# Override mpirun with srun if the latter is availiable
+if command -v srun; then
+    function mpirun() {
+        srun "${@/-np/-n}"
+    }
+    export -f mpirun
+fi
+
+function calc() {
+    awk "BEGIN{print $*}"
+}
+
+function createInternalBoundary() {
+    local boundaryFile="${1}"
+
+    local boundaries=($(foamDictionary -entry 'entry0' -keywords "${boundaryFile}" | xargs))
+    [[ " ${boundaries[*]} " =~ [[:space:]]internalFaces[[:space:]] ]] &&
+        echo return 0
+
+    local _nFaces=$(foamDictionary -entry "entry0/${boundaries[-1]}/nFaces" -value "${boundaryFile}")
+    local _startFace=$(foamDictionary -entry "entry0/${boundaries[-1]}/startFace" -value "${boundaryFile}")
+    foamDictionary "${boundaryFile}" -entry 'entry0/internalFaces' \
+        -set "{type internal; nFaces 0; startFace $((_nFaces + _startFace));}"
+}
+
+#------------------------------------------------------------------------------
