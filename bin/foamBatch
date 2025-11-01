@@ -3,7 +3,7 @@
 # =========                 |
 # \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
 #  \\    /   O peration     | Website:  https://openfoam.org
-#   \\  /    A nd           | Copyright (C) 2025 OpenFOAM Foundation
+#   \\  /    A nd           | Copyright (C) 2025 Aalto Univesity
 #    \\/     M anipulation  |
 #------------------------------------------------------------------------------
 # License
@@ -40,7 +40,7 @@ usage() {
 Usage: ${0##*/} [OPTION] <env-file> <script>
 options:
   -case <dir>       specify alternative case directory, default is the script's parent directory
-  -cores <N>        specify number of cores
+  -n <N>            specify number of cores
   -help             print the usage
 
 recommended environment variables:
@@ -76,7 +76,7 @@ while [ "$#" -gt 0 ]; do
         cd "$2" 2>/dev/null || error "directory does not exist:  '$2'"
         shift 2
         ;;
-    -np | -n | -cores)
+    -np | -n)
         NPROCS="$2"
         shift 2
         ;;
@@ -137,18 +137,11 @@ printf \"\n\n/*------------------------------------------------------------*\\\\
 
 export WM_PROJECT_SITE=\"${WM_PROJECT_SITE}\""
 
-footer="# Replace mpirun with srun in runParallel wrapper
-. <(sed 's|mpirun -np \$nProcs|srun|g' \"\${WM_PROJECT_DIR}/bin/tools/RunFunctions\")
-
-# End of ${0##*/} auto-conversion
-# ------------------------------------------------------------------------------"
-
 printf 'Converting %s to SLURM script on %s\n' "$(basename ${srcScript})" "${FOAM_CASE}"
 {
     printf '%s\n' "${header}"
     cat "${envFile}"
-    printf '\n%s\n' "${footer}"
-    sed "1,/WM_PROJECT_DIR\/bin\/tools\/RunFunctions/d" "${srcScript}"
+    sed -n "/WM_PROJECT_DIR\/bin\/tools\/RunFunctions/,\$p" "${srcScript}"
 } >"${FOAM_CASE}/$(basename ${srcScript} .sh).slurm"
 
 #------------------------------------------------------------------------------
