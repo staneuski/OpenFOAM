@@ -1,0 +1,34 @@
+#: FOAM_CASE {{{
+#: ICs & Results
++ 0/**
++ 0.orig/**
++ 0_orig/**
+- [0-9]*/**
+- postProcessing/**
+- processor*/**
+- VTK/
+
+#: Mesh
+- constant/meshes/**
+- polyMesh/**
+- fvMesh/**
+
+#: Temporary Files
+- dynamicCode/**
+- *.slurm
+
+#: Logs
+- logs/**
+- *.err
+- *.out
+- *.log
+- *.out
+- log.*
+#: }}}
+
+#: ParaView {{{
+- *.OpenFOAM
+- *.blockMesh
+- *.foam
+- *.pvsm
+#: }}}
