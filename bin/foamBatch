@@ -3,7 +3,7 @@
 # =========                 |
 # \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
 #  \\    /   O peration     | Website:  https://openfoam.org
-#   \\  /    A nd           | Copyright (C) 2025 Aalto Univesity
+#   \\  /    A nd           | Copyright (C) 2025 OpenFOAM Foundation
 #    \\/     M anipulation  |
 #------------------------------------------------------------------------------
 # License
@@ -140,7 +140,7 @@ parArgs=( -fileHandler collated )
 [ \$(foamDictionary -entry decomposer -value system/decomposeParDict) = 'multiLevel' ] &&
     parArgs+=( -ioRanks \"( \$(seq -s ' ' 0 \${nTasksPerNode} \${SLURM_NTASKS}) )\" )
 
-. \$WM_PROJECT_SITE/bin/tools/RunFunctions"
+. \"\${WM_PROJECT_SITE}/bin/tools/RunFunctions\""
 
 printf 'Converting %s to SLURM script on %s\n' "$(basename ${srcScript})" "${FOAM_CASE}"
 {
