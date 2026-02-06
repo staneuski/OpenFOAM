@@ -109,8 +109,6 @@ srcScript="${2}"
 
 [ -z ${FOAM_CASE+x} ] &&
     FOAM_CASE=$(dirname $(realpath "${srcScript}"))
-[ ! -f "${FOAM_CASE}/system/decomposeParDict" ] &&
-    error "decomposeParDict not found in ${FOAM_CASE}/system/"
 
 if [ -z ${NPROCS+x} ]; then
     NPROCS=$(foamDictionary -case "${FOAM_CASE}" -entry numberOfSubdomains -value system/decomposeParDict)
@@ -137,12 +135,41 @@ printf \"\n\n/*------------------------------------------------------------*\\\\
 
 export WM_PROJECT_SITE=\"${WM_PROJECT_SITE}\""
 
+footer="nTasksPerNode=\$((\${SLURM_NTASKS} / \${SLURM_JOB_NUM_NODES}))
+parArgs=( -fileHandler collated )
+[ \$(foamDictionary -entry decomposer -value system/decomposeParDict) = 'multiLevel' ] &&
+    parArgs+=( -ioRanks \"( \$(seq -s ' ' 0 \${nTasksPerNode} \${SLURM_NTASKS}) )\" )
+
+. \"\${WM_PROJECT_SITE}/bin/tools/RunFunctions\""
+
 printf 'Converting %s to SLURM script on %s\n' "$(basename ${srcScript})" "${FOAM_CASE}"
 {
     printf '%s\n' "${header}"
     cat "${envFile}"
-    printf '\n. $WM_PROJECT_SITE/bin/tools/RunFunctions\n'
-    sed -n "/WM_PROJECT_DIR\/bin\/tools\/RunFunctions/,\$p" "${srcScript}"
+    printf '\n%s\n' "${footer}"
+    awk '{
+        # Merge all multi-lines into a continous one
+
+        indent = match($0, /[^[:space:]]/) - 1 # count leading spaces/tabs
+        line = $0
+        cont = sub(/\\[[:space:]]*$/, "", line) # detect line continuation
+
+        if (!buf)
+            prefix = substr($0, 1, indent) # save indentation from first line
+        if (buf)
+            buf = buf " " line; else buf = line
+
+        if (!cont) {
+          gsub(/[[:space:]]+/, " ", buf) # collapse spaces inside
+          sub(/^[[:space:]]+/, "", buf) # trim left
+          sub(/[[:space:]]+$/, "", buf) # trim right
+          print prefix buf
+          buf = prefix = ""
+        }
+    }' "${srcScript}" |
+        sed -n "/WM_PROJECT_DIR\/bin\/tools\/RunFunctions/,\$p" |
+        sed '/^[[:space:]]*runParallel[[:space:]]/ s/$/ "${parArgs[@]}"/' |
+        sed -E 's/\<(decompose|mapFields|reconstruct|redistribute|surfaceRedistribute)Par\>/& "${parArgs[@]}"/'
 } >"${FOAM_CASE}/$(basename ${srcScript} .sh).slurm"
 
 #------------------------------------------------------------------------------
