@@ -1,0 +1,130 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+Description
+    Monitors gas fraction paramaters
+
+\*---------------------------------------------------------------------------*/
+
+type            coded;
+libs            ( "libutilityFunctionObjects.so" );
+
+writeControl    timeStep;
+writeInterval   1;
+
+weightField     alpha.gas;
+
+codeInclude
+#{
+    #include "OFstream.H"
+    #include "OSspecific.H"
+    #include "fvc.H"
+    #include "sampledIsoSurface.H"
+#};
+
+codeOptions
+#{
+    -I$(LIB_SRC)/sampling/lnInclude \
+    -I$(LIB_SRC)/surfMesh/lnInclude
+#};
+
+codeLibs
+#{
+    -lsampling \
+    -lsurfMesh
+#};
+
+codeData
+#{
+    autoPtr<OFstream> file;
+    autoPtr<sampledSurfaces::isoSurface> interface;
+#};
+
+localCode
+#{
+    static label negIndex(const Vector<label>& v)
+    {
+        for (label i = 0; i < v.nComponents; ++i)
+        {
+            if (v[i] < 0)
+            {
+                return i;
+            }
+        }
+        return v.nComponents;
+    }
+#};
+
+codeRead
+#{
+    {
+        fileName dir
+        (
+            mesh().time().globalPath()/
+            "postProcessing"/
+            name()/
+            mesh().time().name()
+        );
+        mkDir(dir);
+
+        file = new OFstream(dir/"volFieldValue.dat");
+    }
+    {
+        interface = new sampledSurfaces::isoSurface
+        (
+            "isoInterface",
+            mesh(),
+            dictionary::entries
+            (
+                "type", "isoSurface",
+                "isoField", $weightField,
+                "isoValue", 0.5
+            )
+        );
+    }
+
+    file()
+        << "# " << ($<word>weightField) << " monitor" << nl
+        << "# Time" << tab
+        << "Volume" << tab
+        << "Area" << tab
+        << "Circularity" << tab
+        << "Centre" << tab
+        << "Velocity" << endl;
+#};
+
+codeWrite
+#{
+    interface->update();
+
+    const volScalarField& weightField =
+        mesh().lookupObject<volScalarField>($weightField);
+
+    const dimensionedScalar volume = fvc::domainIntegrate(weightField);
+    const dimensionedScalar area = interface->area();
+
+    const dimensionedScalar circularity =
+        constant::mathematical::piByTwo
+       *mag(mesh().bounds().span()[negIndex(mesh().solutionD())])
+       /area;
+
+    const dimensionedVector centre =
+        fvc::domainIntegrate(weightField*mesh().C())/volume;
+
+    const volVectorField& U = mesh().lookupObject<volVectorField>("U");
+    const dimensionedVector velocity =
+        fvc::domainIntegrate(weightField*U)/volume;
+
+    file()<< mesh().time().userTimeValue() << tab
+        << volume.value() << tab
+        << area.value() << tab
+        << circularity.value() << tab
+        << centre.value() << tab
+        << velocity.value() << endl;
+#};
+
+// ************************************************************************* //

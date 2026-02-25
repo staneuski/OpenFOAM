@@ -1,0 +1,83 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+convertToMeters 1;
+
+xMax            1;
+xMin            0;
+
+yMax            2;
+yMin            $!xMin;
+
+zMax            #calc "0.5*$<scalar>!xMax";
+zMin            #neg $!zMax;
+
+xCells          #calc "2 << 6";
+yCells          #calc "2*$<label>!xCells";
+zCells          1;
+
+vertices
+(
+    ($!xMin $!yMin $!zMin)
+    ($!xMax $!yMin $!zMin)
+    ($!xMax $!yMax $!zMin)
+    ($!xMin $!yMax $!zMin)
+    ($!xMin $!yMin $!zMax)
+    ($!xMax $!yMin $!zMax)
+    ($!xMax $!yMax $!zMax)
+    ($!xMin $!yMax $!zMax)
+);
+
+blocks
+(
+    hex ( 0  1  2  3  4  5  6  7 )
+    (
+        $!xCells
+        $!yCells
+        $!zCells
+    )
+    simpleGrading ( 1  1  1 )
+);
+
+edges
+(
+);
+
+defaultPatch
+{
+    name        frontAndBack;
+    type        empty;
+}
+
+boundary
+(
+    leftAndRight
+    {
+        type    wall;
+        faces   ( ( 0  0 ) ( 0  1 ) );
+    }
+    topAndBottom
+    {
+        type    wall;
+        faces   ( ( 0  2 ) ( 0  3 ) );
+    }
+);
+
+mergePatchPairs
+(
+);
+
+// ************************************************************************* //

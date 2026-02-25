@@ -32,3 +32,8 @@
 - *.foam
 - *.pvsm
 #: }}}
+
+#: Archives {{{
+- *.tar
+- *.tar.xz
+#: }}}
