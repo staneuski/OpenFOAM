@@ -34,6 +34,7 @@ lnInclude
 
 # Build directories - anywhere
 linux*Clang*/
+linux*Cray*/
 linux*Gcc*/
 linux*Icc*/
 darwin*Clang*/
