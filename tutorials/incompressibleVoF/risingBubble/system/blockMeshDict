@@ -2,7 +2,7 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Version:  13
+    \\  /    A nd           | Version:  14
      \\/     M anipulation  |
 \*---------------------------------------------------------------------------*/
 FoamFile
@@ -14,7 +14,7 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-convertToMeters 1;
+scale           1;
 
 xMax            1;
 xMin            0;
@@ -74,10 +74,6 @@ boundary
         type    wall;
         faces   ( ( 0  2 ) ( 0  3 ) );
     }
-);
-
-mergePatchPairs
-(
 );
 
 // ************************************************************************* //

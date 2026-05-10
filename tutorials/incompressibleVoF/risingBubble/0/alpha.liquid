@@ -2,7 +2,7 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Version:  13
+    \\  /    A nd           | Version:  14
      \\/     M anipulation  |
 \*---------------------------------------------------------------------------*/
 FoamFile
@@ -16,7 +16,30 @@ FoamFile
 
 dimensions      [];
 
-internalField   uniform 0;
+internalField
+{
+    type        zonal;
+
+    defaultValue    1;
+
+    zones
+    {
+        bubble
+        {
+            type        sphere;
+            centre
+            (
+                #calc "0.50*(${${FOAM_CASE}/system/blockMeshDict!xMax} - ${${FOAM_CASE}/system/blockMeshDict!xMin})"
+                #calc "0.25*(${${FOAM_CASE}/system/blockMeshDict!yMax} - ${${FOAM_CASE}/system/blockMeshDict!yMin})"
+                0
+            );
+            radius      0.25;
+
+            value       0;
+        }
+
+    }
+}
 
 boundaryField
 {

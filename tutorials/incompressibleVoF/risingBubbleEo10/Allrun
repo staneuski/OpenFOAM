@@ -5,13 +5,12 @@ cd ${0%/*} || exit 1 # Run from this directory
 . "$WM_PROJECT_DIR/bin/tools/RunFunctions"
 
 # Merge the source case
-isTest="$@" && path=.. && path=$WM_PROJECT_SITE/tutorials/incompressibleVoF
+isTest="$@" && path=.. || path=$WM_PROJECT_SITE/tutorials/incompressibleVoF
 foamMergeCase $path/risingBubble &&
     cp -r $path/risingBubble/validation/createGraphs validation/ ||
     exit 1
 
 runApplication blockMesh
-runApplication setFields
 
 runApplication decomposePar
 runParallel foamRun
