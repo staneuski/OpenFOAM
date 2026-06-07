@@ -57,9 +57,11 @@ usage examples:
 USAGE
 }
 
-error() {
+error()
+{
     exec 1>&2
-    while [ "$#" -ge 1 ]; do
+    while [ "$#" -ge 1 ]
+    do
         echo "Error: $1"
         shift
     done
@@ -68,7 +70,8 @@ error() {
 }
 
 # Parse options
-while [ "$#" -gt 0 ]; do
+while [ "$#" -gt 0 ]
+do
     case "$1" in
     -c | -case)
         [ "$#" -ge 2 ] || error "'$1' option requires an argument"
@@ -110,11 +113,43 @@ srcScript="${2}"
 [ -z ${FOAM_CASE+x} ] &&
     FOAM_CASE=$(dirname $(realpath "${srcScript}"))
 
-if [ -z ${NPROCS+x} ]; then
-    NPROCS=$(foamDictionary -case "${FOAM_CASE}" -entry numberOfSubdomains -value system/decomposeParDict)
+ensureDictExists()
+{
+    local dict="${1}"
+
+    if [ -f "${FOAM_CASE}/${dict}" ] || [ -f "${FOAM_CASE}/${dict}.orig" ]
+    then
+        return 0
+    fi
+
+    foamDictionary -case "${FOAM_CASE}" \
+        -entry 'FoamFile' \
+        -merge "{ format ascii; class dictionary; object $(basename ${dict}); }" \
+        -create "${dict}"
+}
+
+# Create a simple decomposeParDict if not exists
+ensureDictExists system/decomposeParDict
+foamDictionary -case "${FOAM_CASE}" \
+    -entry decomposer -rename method system/decomposeParDict
+foamDictionary -case "${FOAM_CASE}" -keywords system/decomposeParDict |
+    grep -q "^method$" ||
+    foamDictionary -case "${FOAM_CASE}" -entry method -set scotch -quiet \
+        system/decomposeParDict
+if [ -z ${NPROCS+x} ]
+then
+    NPROCS=$(foamDictionary -case "${FOAM_CASE}" \
+        -entry numberOfSubdomains -value system/decomposeParDict)
 else
-    foamDictionary -case "${FOAM_CASE}" -entry numberOfSubdomains -set "${NPROCS}" system/decomposeParDict
+    foamDictionary -case "${FOAM_CASE}" \
+        -entry numberOfSubdomains -set "${NPROCS}" -quiet system/decomposeParDict
 fi
+
+# Create configDict by using collated format
+ensureDictExists system/configDict
+foamDictionary -case "${FOAM_CASE}" \
+    -entry OptimisationSwitches -merge '{ fileHandler collated; }' \
+    -create system/configDict
 
 header="#!/usr/bin/env bash
 #SBATCH --job-name=$(basename ${FOAM_CASE} .of)
@@ -136,8 +171,8 @@ printf \"\n\n/*------------------------------------------------------------*\\\\
 export WM_PROJECT_SITE=\"${WM_PROJECT_SITE}\""
 
 footer="nTasksPerNode=\$((\${SLURM_NTASKS} / \${SLURM_JOB_NUM_NODES}))
-parArgs=( -fileHandler collated )
-[ \$(foamDictionary -entry decomposer -value system/decomposeParDict) = 'multiLevel' ] &&
+parArgs=( )
+[ \$(foamDictionary -entry method -value system/decomposeParDict) = 'multiLevel' ] &&
     parArgs+=( -ioRanks \"( \$(seq -s ' ' 0 \${nTasksPerNode} \${SLURM_NTASKS}) )\" )
 
 . \"\${WM_PROJECT_SITE}/bin/tools/RunFunctions\""
