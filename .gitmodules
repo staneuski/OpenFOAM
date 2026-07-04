@@ -2,3 +2,7 @@
 	path = applications/legacy/multiphase/cavitationFoam
 	url = https://version.aalto.fi/gitlab/stashes1/cavitationfoam.git
 	branch = OF13
+[submodule "src/thermophysicalModels/thermophysicalProperties"]
+	path = src/thermophysicalModels/thermophysicalProperties
+	url = git@github.com:Aalto-CFD/CoolFOAM.git
+	branch = OF14

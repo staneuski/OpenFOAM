@@ -1,0 +1,16 @@
+#!/bin/sh
+cd ${0%/*} || exit 1    # Run from this directory
+
+# Source tutorial run functions
+. $WM_PROJECT_DIR/bin/tools/RunFunctions
+
+# export COOLPROP_REFPROP_ROOT=... # path to REFPROP installation
+
+# Merge the source case
+isTest "$@" && path=.. || path=$FOAM_TUTORIALS/fluid
+foamMergeCase $path/squareBendLiq || exit 1
+
+# runApplication blockMesh
+# runApplication foamRun
+
+#------------------------------------------------------------------------------
