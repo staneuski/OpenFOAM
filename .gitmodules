@@ -1,5 +1,5 @@
-[submodule "applications/legacy/multiphase/cavitationFoam"]
-	path = applications/legacy/multiphase/cavitationFoam
+[submodule "src/twoPhaseModels/compressibleCavitation/DownarZapolski"]
+	path = src/twoPhaseModels/compressibleCavitation/DownarZapolski
 	url = https://version.aalto.fi/gitlab/stashes1/cavitationfoam.git
 	branch = OF13
 [submodule "src/thermophysicalModels/thermophysicalProperties"]
