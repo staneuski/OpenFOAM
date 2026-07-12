@@ -99,7 +99,6 @@ protected:
 
     // Protected data
 
-        dimensionedScalar Ck_;
         dimensionedScalar Csigma_;
 
 
@@ -153,9 +152,6 @@ public:
 
         //- Return SGS kinetic energy
         virtual tmp<volScalarField> k() const;
-
-        //- Return sub-grid disipation rate
-        virtual tmp<volScalarField> epsilon() const;
 
         //- Correct Eddy-Viscosity and related properties
         virtual void correct();

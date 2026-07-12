@@ -25,7 +25,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "sigma.H"
-#include "fvModels.H"
 #include "fvConstraints.H"
 #include "mathematicalConstants.H"
 
@@ -54,18 +53,13 @@ tmp<volScalarField> sigma<BasicMomentumTransportModel>::Dsigma
 
     const volTensorField G(max(min(gradU.T() & gradU, maxTen2), minTen2));
 
-    // Invariants of G
+    // Invariants of G (G is symmetric, so tr(G & G) == magSqr(G))
     const volScalarField I1(tr(G));
-    const volScalarField I2(0.5*(sqr(I1) - tr(G & G)));
-    const volScalarField I3(det(G));
+    const volScalarField I1by3(I1/3.0);
+    const volScalarField I2(0.5*(sqr(I1) - magSqr(G)));
 
     // Angles of the analytical eigenvalue solution
     const volScalarField alpha1(max(sqr(I1)/9.0 - I2/3.0, eps4));
-
-    const volScalarField alpha2
-    (
-        pow3(min(I1, max2))/27.0 - I1*I2/6.0 + 0.5*I3
-    );
 
     const volScalarField alpha3
     (
@@ -75,7 +69,12 @@ tmp<volScalarField> sigma<BasicMomentumTransportModel>::Dsigma
             max
             (
                 scalar(-1) + eps0,
-                min(scalar(1) - eps0, alpha2/pow(alpha1, 3.0/2.0))
+                min
+                (
+                    scalar(1) - eps0,
+                    (pow3(min(I1, max2))/27.0 - I1*I2/6.0 + 0.5*det(G))
+                   /pow(alpha1, 3.0/2.0)
+                )
             )
         )
     );
@@ -83,18 +82,19 @@ tmp<volScalarField> sigma<BasicMomentumTransportModel>::Dsigma
     // Singular values of the velocity gradient,
     // i.e. square-roots of the eigenvalues of G, sigma1 >= sigma2 >= sigma3
     const scalar piBy3 = constant::mathematical::pi/3.0;
+    const volScalarField twoSqrtAlpha1(2.0*sqrt(alpha1));
 
     const volScalarField sigma1
     (
-        sqrt(max(I1/3.0 + 2.0*sqrt(alpha1)*cos(alpha3), eps2))
+        sqrt(max(I1by3 + twoSqrtAlpha1*cos(alpha3), eps2))
     );
     const volScalarField sigma2
     (
-        sqrt(max(I1/3.0 - 2.0*sqrt(alpha1)*cos(piBy3 + alpha3), eps2))
+        sqrt(max(I1by3 - twoSqrtAlpha1*cos(piBy3 + alpha3), eps2))
     );
     const volScalarField sigma3
     (
-        sqrt(max(I1/3.0 - 2.0*sqrt(alpha1)*cos(piBy3 - alpha3), eps2))
+        sqrt(max(I1by3 - twoSqrtAlpha1*cos(piBy3 - alpha3), eps2))
     );
 
     return sigma3*(sigma1 - sigma2)*(sigma2 - sigma3)/max(sqr(sigma1), eps2);
@@ -135,7 +135,6 @@ sigma<BasicMomentumTransportModel>::sigma
         viscosity
     ),
 
-    Ck_("Ck", this->typeDict(type), 0.094),
     Csigma_("Csigma", this->typeDict(type), 1.68)
 {}
 
@@ -147,7 +146,6 @@ bool sigma<BasicMomentumTransportModel>::read()
 {
     if (LESeddyViscosity<BasicMomentumTransportModel>::read())
     {
-        Ck_.readIfPresent(this->typeDict());
         Csigma_.readIfPresent(this->typeDict());
 
         return true;
@@ -165,22 +163,9 @@ tmp<volScalarField> sigma<BasicMomentumTransportModel>::k() const
     return volScalarField::New
     (
         this->groupName("k"),
-        (2.0*Ck_/this->Ce_)
+        (2.0*this->Ck_/this->Ce_)
        *sqr(this->delta())
        *magSqr(dev(symm(fvc::grad(this->U_))))
-    );
-}
-
-
-template<class BasicMomentumTransportModel>
-tmp<volScalarField> sigma<BasicMomentumTransportModel>::epsilon() const
-{
-    const volScalarField k(this->k());
-
-    return volScalarField::New
-    (
-        this->groupName("epsilon"),
-        this->Ce_*k*sqrt(k)/this->delta()
     );
 }
 
