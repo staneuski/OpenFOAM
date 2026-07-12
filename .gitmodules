@@ -6,3 +6,6 @@
 	path = src/thermophysicalModels/thermophysicalProperties
 	url = git@github.com:Aalto-CFD/CoolFOAM.git
 	branch = OF14
+[submodule "src/parallel/decompose/kahip"]
+	path = src/parallel/decompose/kahip
+	url = https://github.com/Aalto-CFD/KaHIP-OpenFOAM
