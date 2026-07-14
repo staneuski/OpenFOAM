@@ -42,8 +42,8 @@ Description
 
         codeExecute
         #{
-            const dimensionedScalar T0(dimTemperature, 298.0);
-            const dimensionedScalar Tad(dimTemperature, 1642.4582);
+            const dimensionedScalar T0(dimensions::temperature, 298.0);
+            const dimensionedScalar Tad(dimensions::temperature, 1642.4582);
             const volScalarField& T = mesh().lookupObject<volScalarField>("T");
             tmp<volScalarField> ttheta
             (

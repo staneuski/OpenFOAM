@@ -45,11 +45,11 @@ tmp<volScalarField> sigma<BasicMomentumTransportModel>::Dsigma
 {
     // Limiters
     const dimensionedScalar eps0(dimless, small);
-    const dimensionedScalar eps2(dimless/sqr(dimTime), small);
-    const dimensionedScalar eps4(dimless/pow4(dimTime), small);
-    const dimensionedScalar max2(dimless/sqr(dimTime), great);
-    const dimensionedTensor maxTen2(dimless/sqr(dimTime), tensor::max);
-    const dimensionedTensor minTen2(dimless/sqr(dimTime), tensor::min);
+    const dimensionedScalar eps2(sqr(dimensions::rate), small);
+    const dimensionedScalar eps4(pow4(dimensions::rate), small);
+    const dimensionedScalar max2(sqr(dimensions::rate), great);
+    const dimensionedTensor maxTen2(sqr(dimensions::rate), tensor::max);
+    const dimensionedTensor minTen2(sqr(dimensions::rate), tensor::min);
 
     const volTensorField G(max(min(gradU.T() & gradU, maxTen2), minTen2));
 
