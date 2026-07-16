@@ -1,11 +1,12 @@
 [submodule "src/twoPhaseModels/compressibleCavitation/DownarZapolski"]
 	path = src/twoPhaseModels/compressibleCavitation/DownarZapolski
 	url = https://version.aalto.fi/gitlab/stashes1/cavitationfoam.git
-	branch = OF13
+	branch = OF14
 [submodule "src/thermophysicalModels/thermophysicalProperties"]
-	path = src/thermophysicalModels/thermophysicalProperties
+	path = src/thermophysicalModels/specie
 	url = git@github.com:Aalto-CFD/CoolFOAM.git
 	branch = OF14
 [submodule "src/parallel/decompose/kahip"]
 	path = src/parallel/decompose/kahip
 	url = https://github.com/Aalto-CFD/KaHIP-OpenFOAM
+	branch = OF14
