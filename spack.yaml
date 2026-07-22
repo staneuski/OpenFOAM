@@ -13,6 +13,7 @@ spack:
   - patch
   - openfoam-org@14+zoltan+paraview ^paraview+python~qt
   - gnuplot
+  - coolprop
 
   - fzf
   - ripgrep
