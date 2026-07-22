@@ -1,0 +1,29 @@
+spack:
+  concretizer:
+    unify: true
+    targets:
+      granularity: generic
+  repos:
+    foam_site: ./etc/spack_repo/foam_site
+  view: true
+  packages:
+    all:
+      require: target=x86_64_v3
+  specs:
+  - patch
+  - openfoam-org@13+zoltan+paraview ^paraview+python~qt
+  - gnuplot
+
+  - fzf
+  - ripgrep
+  - fd
+  - jq
+  - yq
+  - rclone
+
+  - python@3.14
+  - py-numpy
+  - py-scipy
+  - py-pandas
+  - py-openpyxl
+  - py-ipykernel

@@ -92,3 +92,8 @@ doc/Doxygen/DTAGS
 
 # direnv
 /.envrc
+
+# spack
+__pycache__/
+.spack-env/
+spack.lock
