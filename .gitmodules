@@ -1,4 +1,4 @@
-[submodule "applications/legacy/multiphase/cavitationFoam"]
+[submodule "gl__stashes1_cavitation"]
 	path = applications/legacy/multiphase/cavitationFoam
-	url = https://version.aalto.fi/gitlab/stashes1/cavitationfoam.git
+	url = https://version.aalto.fi/gitlab/stashes1/cavitationFoam.git
 	branch = OF12
